@@ -1,31 +1,801 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#111335" />
+  <meta name="description" content="クッキーランの宝物を日本語で調べられる宝物図鑑。装着効果・入手方法・進化・祝福を、検索とバージョン絞り込みで迷わず確認できます。" />
+  <meta property="og:title" content="ツール紹介 | YuiCookie" />
+  <meta property="og:description" content="ゲーム内に日本語がなくても大丈夫。クッキーランの宝物を日本語で、もっと楽しく調べよう。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="YuiCookie" />
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg" />
+  <link rel="apple-touch-icon" href="img/apple-touch-icon-180x180.png" />
+  <title>ツール紹介 | YuiCookie</title>
+  <style>
+    :root {
+      --ink: #f9f9ff;
+      --muted: #c6c8ea;
+      --night: #0a0c24;
+      --night-deep: #060717;
+      --violet: #9d74ff;
+      --lavender: #d4beff;
+      --aqua: #55e5ec;
+      --pink: #ff8dbd;
+      --gold: #ffd66d;
+      --line: rgba(219, 220, 255, .16);
+      --card: rgba(25, 28, 73, .72);
+      --shadow: 0 24px 70px rgba(0, 0, 0, .28);
+      --display: "Arial Rounded MT Bold", "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif;
+      --body: Inter, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      min-width: 320px;
+      margin: 0;
+      overflow-x: hidden;
+      color: var(--ink);
+      font-family: var(--body);
+      background:
+        radial-gradient(circle at 81% 8%, rgba(95, 82, 214, .38), transparent 23rem),
+        radial-gradient(circle at 16% 31%, rgba(40, 190, 230, .16), transparent 25rem),
+        radial-gradient(circle at 52% 74%, rgba(166, 85, 231, .15), transparent 29rem),
+        var(--night-deep);
+    }
+    body::before,
+    body::after {
+      position: fixed;
+      z-index: -2;
+      content: "";
+      pointer-events: none;
+    }
+    body::before {
+      inset: 0;
+      opacity: .13;
+      background-image: url("img/background.webp");
+      background-size: cover;
+      background-position: center top;
+      mix-blend-mode: screen;
+    }
+    body::after {
+      z-index: -1;
+      top: 12vh;
+      left: -18rem;
+      width: 42rem;
+      height: 42rem;
+      border: 1px solid rgba(109, 221, 255, .14);
+      border-radius: 50%;
+      box-shadow: 0 0 0 6rem rgba(102, 122, 255, .025), 0 0 0 12rem rgba(154, 93, 255, .02);
+    }
+    a { color: inherit; text-decoration: none; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    img { display: block; max-width: 100%; }
+    ::selection { color: #13102c; background: var(--aqua); }
+
+    .shell { width: min(1160px, calc(100% - 40px)); margin: 0 auto; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: .55rem;
+      margin: 0;
+      color: var(--aqua);
+      font-size: .71rem;
+      font-weight: 800;
+      letter-spacing: .15em;
+      line-height: 1.4;
+    }
+    .eyebrow::before {
+      width: .52rem;
+      height: .52rem;
+      content: "";
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 13px currentColor;
+    }
+    .section-title {
+      margin: .7rem 0 0;
+      font-family: var(--display);
+      font-size: clamp(1.75rem, 3.5vw, 3rem);
+      letter-spacing: -.055em;
+      line-height: 1.24;
+    }
+    .section-lead {
+      max-width: 42rem;
+      margin: 1rem 0 0;
+      color: var(--muted);
+      font-size: .98rem;
+      line-height: 1.9;
+    }
+
+    .site-header {
+      position: sticky;
+      z-index: 10;
+      top: 0;
+      border-bottom: 1px solid transparent;
+      background: linear-gradient(to bottom, rgba(6, 7, 23, .82), rgba(6, 7, 23, .45));
+      backdrop-filter: blur(14px);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 72px;
+      gap: 1rem;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: .64rem;
+      flex: 0 0 auto;
+      font-family: var(--display);
+      font-size: 1.07rem;
+      letter-spacing: -.04em;
+    }
+    .brand-mark {
+      display: grid;
+      width: 31px;
+      height: 31px;
+      place-items: center;
+      border: 1px solid rgba(217, 195, 255, .65);
+      border-radius: 11px;
+      color: #fff;
+      background: linear-gradient(135deg, #8063e9, #41dce8);
+      box-shadow: 0 0 22px rgba(120, 104, 255, .46);
+      transform: rotate(-8deg);
+    }
+    .brand-mark span { font-size: 1rem; transform: rotate(8deg); }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: clamp(.8rem, 2.5vw, 2rem);
+      color: #e7e6fa;
+      font-size: .83rem;
+      font-weight: 700;
+    }
+    .nav > a:not(.nav-cta) { opacity: .78; transition: opacity .2s ease, color .2s ease; }
+    .nav > a:not(.nav-cta):hover { color: var(--aqua); opacity: 1; }
+    .nav-cta {
+      padding: .62rem .92rem;
+      border: 1px solid rgba(129, 235, 241, .42);
+      border-radius: 999px;
+      color: #112339;
+      background: var(--aqua);
+      box-shadow: 0 6px 22px rgba(81, 225, 235, .22);
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+    .nav-cta:hover { box-shadow: 0 9px 28px rgba(81, 225, 235, .4); transform: translateY(-2px); }
+
+    .hero { position: relative; padding: clamp(4.3rem, 9vw, 7.6rem) 0 5.8rem; }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, .93fr) minmax(420px, 1.07fr);
+      align-items: center;
+      gap: clamp(2.5rem, 5vw, 6.5rem);
+    }
+    .hero-copy { position: relative; z-index: 1; }
+    .hero h1 {
+      /* max-width: 11ch; */
+      margin: 1rem 0 0;
+      font-family: var(--display);
+      font-size: clamp(2.65rem, 5.6vw, 4.8rem);
+      font-weight: 800;
+      letter-spacing: -.08em;
+      line-height: 1.12;
+      text-wrap: balance;
+    }
+    .hero h1 strong {
+      font-style: normal;
+      color: transparent;
+      background: linear-gradient(100deg, #a5ffff 8%, #c7a1ff 45%, #ffb0d0 93%);
+      background-clip: text;
+      -webkit-background-clip: text;
+    }
+    .hero-text {
+      max-width: 32rem;
+      margin: 1.45rem 0 0;
+      color: #d3d4ee;
+      font-size: clamp(.95rem, 1.45vw, 1rem);
+      font-weight: 500;
+      line-height: 1.9;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem; margin-top: 2rem; }
+    .button-primary,
+    .button-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .55rem;
+      min-height: 52px;
+      padding: .86rem 1.18rem;
+      border-radius: 16px;
+      font-size: .91rem;
+      font-weight: 800;
+      transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+    .button-primary {
+      color: #171336;
+      background: linear-gradient(115deg, #77f2f2, #d4a4ff 57%, #ff9ac7);
+      box-shadow: 0 12px 30px rgba(156, 118, 255, .34), inset 0 1px rgba(255,255,255,.5);
+    }
+    .button-primary:hover { box-shadow: 0 17px 36px rgba(156, 118, 255, .48); transform: translateY(-3px); }
+    .button-secondary {
+      border: 1px solid var(--line);
+      color: #f2f1fd;
+      background: rgba(255,255,255,.045);
+    }
+    .button-secondary:hover { background: rgba(255,255,255,.1); transform: translateY(-3px); }
+    .button-arrow { font-size: 1.1rem; line-height: 1; }
+    .hero-note { margin: 1rem 0 0; color: #9fa2cb; font-size: .74rem; }
+
+    .treasure-stage {
+      position: relative;
+      min-height: 490px;
+      isolation: isolate;
+    }
+    .stage-glow {
+      position: absolute;
+      z-index: -1;
+      top: 7%;
+      right: 2%;
+      width: 86%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(169, 113, 255, .42), rgba(68, 190, 231, .15) 42%, transparent 70%);
+      filter: blur(2px);
+      animation: breathe 5s ease-in-out infinite;
+    }
+    .stage-window {
+      position: absolute;
+      inset: 7% 0 5% 7%;
+      overflow: hidden;
+      border: 1px solid rgba(206, 209, 255, .22);
+      border-radius: 36px;
+      background:
+        linear-gradient(145deg, rgba(89, 74, 174, .46), rgba(17, 33, 84, .7)),
+        url("img/background.webp") center / cover;
+      box-shadow: var(--shadow), inset 0 1px rgba(255,255,255,.17);
+      transform: perspective(950px) rotateY(-7deg) rotateX(2deg);
+    }
+    .stage-window::before,
+    .stage-window::after { position: absolute; content: ""; pointer-events: none; }
+    .stage-window::before {
+      inset: 0;
+      background: linear-gradient(125deg, rgba(255,255,255,.23), transparent 24%, transparent 75%, rgba(86, 255, 255, .16));
+    }
+    .stage-window::after {
+      top: -40%;
+      left: -25%;
+      width: 52%;
+      height: 190%;
+      opacity: .35;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.5), transparent);
+      transform: rotate(18deg);
+      animation: sheen 7s ease-in-out infinite;
+    }
+    .stage-runes {
+      position: absolute;
+      top: 11%;
+      right: 8%;
+      width: 34%;
+      aspect-ratio: 1;
+      border: 1px dashed rgba(129, 238, 244, .4);
+      border-radius: 50%;
+      box-shadow: 0 0 0 13px rgba(118, 150, 255, .06), inset 0 0 28px rgba(99, 235, 255, .16);
+      animation: slow-spin 18s linear infinite;
+    }
+    .stage-runes::before,
+    .stage-runes::after { position: absolute; content: "✦"; color: var(--aqua); text-shadow: 0 0 11px currentColor; }
+    .stage-runes::before { top: -10px; left: 47%; }
+    .stage-runes::after { right: -6px; bottom: 19%; color: #e4b7ff; }
+    .treasure {
+      position: absolute;
+      display: grid;
+      place-items: center;
+      width: clamp(103px, 14vw, 150px);
+      aspect-ratio: 1;
+      border-radius: 27%;
+      background: linear-gradient(135deg, rgba(255,255,255,.29), rgba(124, 116, 250, .09));
+      box-shadow: 0 15px 25px rgba(0,0,0,.25), inset 0 1px rgba(255,255,255,.4);
+      backdrop-filter: blur(5px);
+    }
+    .treasure::before {
+      position: absolute;
+      inset: -8%;
+      z-index: -1;
+      content: "";
+      border-radius: 30%;
+      opacity: .6;
+      background: radial-gradient(circle, rgba(124, 236, 247, .44), transparent 67%);
+      filter: blur(7px);
+    }
+    .treasure img { width: 86%; filter: drop-shadow(0 9px 9px rgba(13, 15, 68, .4)); }
+    .treasure-main {
+      z-index: 2;
+      top: 29%;
+      left: 35%;
+      width: clamp(155px, 21vw, 214px);
+      border-radius: 24%;
+      background: linear-gradient(135deg, rgba(247, 223, 255, .45), rgba(116, 94, 251, .23));
+      animation: float-main 5.8s ease-in-out infinite;
+    }
+    .treasure-main img { width: 91%; }
+    .treasure-left { z-index: 3; top: 56%; left: 6%; animation: float-a 5.1s ease-in-out infinite; }
+    .treasure-right { z-index: 3; top: 13%; right: 2%; animation: float-b 6.1s ease-in-out infinite; }
+    .treasure-bottom { z-index: 3; right: 17%; bottom: 0; width: clamp(88px, 12vw, 126px); animation: float-c 5.5s ease-in-out infinite; }
+    .mini-badge {
+      position: absolute;
+      z-index: 4;
+      top: 68%;
+      left: 49%;
+      display: flex;
+      align-items: center;
+      gap: .43rem;
+      padding: .63rem .78rem;
+      border: 1px solid rgba(232, 228, 255, .3);
+      border-radius: 13px;
+      color: #f6f4ff;
+      background: rgba(22, 23, 68, .72);
+      box-shadow: 0 10px 22px rgba(0,0,0,.25);
+      font-size: .68rem;
+      font-weight: 700;
+      white-space: nowrap;
+      backdrop-filter: blur(10px);
+      animation: float-d 6s ease-in-out infinite;
+    }
+    .mini-badge b { color: var(--gold); font-size: .86rem; }
+    .star { position: absolute; color: #c4ffff; text-shadow: 0 0 15px currentColor; animation: twinkle 2.2s ease-in-out infinite alternate; }
+    .star-one { top: 17%; left: 17%; font-size: 1.1rem; }
+    .star-two { top: 78%; right: 5%; color: #ffd1e5; font-size: .8rem; animation-delay: -1s; }
+    .star-three { top: 45%; right: -2%; color: #fff2ba; font-size: 1.1rem; animation-delay: -.4s; }
+
+    .stats { position: relative; z-index: 1; padding: 0 0 6.9rem; }
+    .stats-panel {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 23px;
+      background: linear-gradient(105deg, rgba(33, 36, 86, .74), rgba(24, 24, 69, .52));
+      box-shadow: 0 20px 55px rgba(0,0,0,.15), inset 0 1px rgba(255,255,255,.1);
+    }
+    .stat { min-height: 125px; padding: 1.6rem 1.35rem; }
+    .stat + .stat { border-left: 1px solid var(--line); }
+    .stat-value { display: block; color: #fff; font-family: var(--display); font-size: clamp(1.75rem, 3vw, 2.45rem); letter-spacing: -.07em; line-height: 1; }
+    .stat-value em { color: var(--aqua); font-size: .52em; font-style: normal; vertical-align: 18%; }
+    .stat-label { display: block; margin-top: .58rem; color: #bfc2e6; font-size: .76rem; font-weight: 700; line-height: 1.55; }
+
+    .features { padding: 1.3rem 0 7.6rem; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 2rem; }
+    .section-head .section-lead { margin-bottom: .15rem; }
+    .feature-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 1rem; margin-top: 2.75rem; }
+    .feature-card {
+      position: relative;
+      min-height: 251px;
+      overflow: hidden;
+      padding: 1.55rem;
+      border: 1px solid var(--line);
+      border-radius: 23px;
+      background: linear-gradient(145deg, rgba(41, 45, 104, .78), rgba(20, 21, 59, .78));
+      box-shadow: inset 0 1px rgba(255,255,255,.09);
+      transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+    }
+    .feature-card:hover { border-color: rgba(173, 231, 255, .42); box-shadow: 0 19px 40px rgba(0,0,0,.18), inset 0 1px rgba(255,255,255,.15); transform: translateY(-6px); }
+    .feature-card:nth-child(1) { grid-column: span 5; }
+    .feature-card:nth-child(2) { grid-column: span 7; }
+    .feature-card:nth-child(3), .feature-card:nth-child(4) { grid-column: span 6; }
+    .feature-number { color: rgba(211, 210, 255, .5); font-size: .73rem; font-weight: 800; letter-spacing: .11em; }
+    .feature-card h3 { position: relative; z-index: 1; margin: .78rem 0 0; font-family: var(--display); font-size: clamp(1.15rem, 2vw, 1.45rem); letter-spacing: -.055em; line-height: 1.35; }
+    .feature-card p { position: relative; z-index: 1; max-width: 21rem; margin: .7rem 0 0; color: #c7c9e8; font-size: .84rem; font-weight: 500; line-height: 1.75; }
+    .feature-icon {
+      position: absolute;
+      right: 1.25rem;
+      bottom: 1rem;
+      display: grid;
+      width: 92px;
+      height: 92px;
+      place-items: center;
+      border: 1px solid rgba(255,255,255,.22);
+      border-radius: 29px;
+      color: #fff;
+      background: linear-gradient(145deg, rgba(178,132,255,.85), rgba(84,213,237,.62));
+      box-shadow: 0 12px 27px rgba(6, 8, 32, .25), inset 0 1px rgba(255,255,255,.34);
+      font-size: 2.4rem;
+      transform: rotate(9deg);
+    }
+    .feature-icon::after { position: absolute; z-index: -1; inset: 15px -18px -18px 15px; content: ""; border-radius: 29px; background: rgba(107, 219, 255, .16); filter: blur(8px); }
+    .feature-icon.search { color: #263063; background: linear-gradient(145deg, #9cf6ee, #9aa6ff); }
+    .feature-icon.filter { color: #5d3366; background: linear-gradient(145deg, #ffd68e, #f89bc3); }
+    .feature-icon.copy { color: #20365c; background: linear-gradient(145deg, #b9cdff, #6cf1e9); }
+    .feature-card:nth-child(2) .feature-icon { right: 7.2%; bottom: -12px; width: 126px; height: 126px; font-size: 3rem; }
+    .feature-card:nth-child(2) p { max-width: 27rem; }
+    .feature-orb { position: absolute; width: 240px; height: 240px; border-radius: 50%; background: radial-gradient(circle, rgba(116, 229, 245, .23), transparent 68%); filter: blur(1px); }
+    .feature-card:nth-child(1) .feature-orb { top: -110px; right: -95px; }
+    .feature-card:nth-child(2) .feature-orb { right: -10px; bottom: -130px; background: radial-gradient(circle, rgba(236, 135, 214, .22), transparent 67%); }
+
+    .journey { position: relative; padding: 7.3rem 0; }
+    .journey::before {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      content: "";
+      border-top: 1px solid rgba(206, 207, 255, .09);
+      border-bottom: 1px solid rgba(206, 207, 255, .09);
+      background: linear-gradient(135deg, rgba(72, 65, 151, .16), rgba(20, 26, 76, .08));
+    }
+    .journey-layout { display: grid; grid-template-columns: .8fr 1.2fr; gap: 5.5rem; align-items: center; }
+    .journey-steps { position: relative; display: grid; gap: 1.15rem; }
+    .journey-steps::before { position: absolute; top: 1.75rem; bottom: 1.75rem; left: 1.05rem; width: 1px; content: ""; background: linear-gradient(var(--aqua), var(--violet), transparent); }
+    .journey-step { position: relative; display: grid; grid-template-columns: 2.2rem 1fr; gap: 1rem; align-items: start; }
+    .step-dot { display: grid; z-index: 1; width: 2.1rem; height: 2.1rem; place-items: center; border: 1px solid rgba(187, 238, 255, .55); border-radius: 50%; color: #112944; background: var(--aqua); box-shadow: 0 0 18px rgba(88,226,239,.4); font-size: .74rem; font-weight: 900; }
+    .journey-step:nth-child(2) .step-dot { color: #33215c; background: #be9bff; border-color: #d5bbff; box-shadow: 0 0 18px rgba(178, 132, 255,.4); }
+    .journey-step:nth-child(3) .step-dot { color: #56333e; background: #ffc5dd; border-color: #ffd6e7; box-shadow: 0 0 18px rgba(255, 152, 199,.35); }
+    .journey-step h3 { margin: .28rem 0 0; font-size: 1rem; line-height: 1.35; }
+    .journey-step p { margin: .32rem 0 0; color: #bdbfdf; font-size: .82rem; line-height: 1.7; }
+    .guide-preview {
+      position: relative;
+      overflow: hidden;
+      margin: 0;
+      padding: clamp(.5rem, 1.4vw, .78rem);
+      border: 1px solid rgba(211, 210, 255, .28);
+      border-radius: 27px;
+      background: linear-gradient(145deg, rgba(220, 225, 255, .98), rgba(128, 124, 215, .86));
+      box-shadow: var(--shadow), inset 0 1px rgba(255,255,255,.7);
+      color: #2a3562;
+      transform: rotate(2deg);
+    }
+    .guide-screen {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: calc(27px - clamp(.5rem, 1.4vw, .78rem));
+      object-fit: cover;
+      object-position: center;
+      box-shadow: inset 0 0 0 1px rgba(29, 33, 91, .12);
+    }
+    .guide-preview figcaption {
+      position: absolute;
+      right: 1.35rem;
+      bottom: 1.35rem;
+      display: inline-flex;
+      align-items: center;
+      gap: .43rem;
+      padding: .44rem .62rem;
+      border: 1px solid rgba(255,255,255,.52);
+      border-radius: 99px;
+      color: #25325c;
+      background: rgba(246, 250, 255, .86);
+      box-shadow: 0 6px 16px rgba(33, 38, 98, .16);
+      font-size: .63rem;
+      font-weight: 800;
+      backdrop-filter: blur(8px);
+    }
+    .guide-preview figcaption::before { width: .38rem; height: .38rem; content: ""; border-radius: 50%; background: #34c9d7; box-shadow: 0 0 6px #34c9d7; }
+
+    .collection { padding: 7.4rem 0 7.8rem; }
+    .collection-layout { display: grid; grid-template-columns: .85fr 1.15fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+    .catalogue { display: grid; gap: .75rem; }
+    .catalogue-row {
+      display: grid;
+      grid-template-columns: 74px 1fr auto;
+      gap: 1rem;
+      align-items: center;
+      min-height: 105px;
+      padding: .85rem 1.05rem .85rem .85rem;
+      border: 1px solid rgba(220, 220, 255, .18);
+      border-radius: 19px;
+      background: linear-gradient(100deg, rgba(35,38,92,.76), rgba(21, 22, 62, .61));
+      transition: transform .2s ease, background .2s ease;
+    }
+    .catalogue-row:hover { background: linear-gradient(100deg, rgba(54,57,119,.85), rgba(28,29,76,.72)); transform: translateX(5px); }
+    .catalogue-art { display: grid; width: 74px; height: 74px; place-items: center; border-radius: 20px; background: linear-gradient(135deg, #f3daff, #a7e3ff); }
+    .catalogue-art img { width: 85%; filter: drop-shadow(0 5px 5px rgba(30,35,86,.25)); }
+    .catalogue-row:nth-child(2) .catalogue-art { background: linear-gradient(135deg, #ffdcb6, #f5a5dd); }
+    .catalogue-row:nth-child(3) .catalogue-art { background: linear-gradient(135deg, #c6f7f2, #b8b4ff); }
+    .catalogue-row h3 { margin: 0; font-family: var(--display); font-size: 1rem; letter-spacing: -.04em; }
+    .catalogue-row p { margin: .36rem 0 0; color: #bdc0e1; font-size: .75rem; line-height: 1.55; }
+    .catalogue-count { color: #eff4ff; font-family: var(--display); font-size: 1.5rem; letter-spacing: -.06em; white-space: nowrap; }
+    .catalogue-count small { color: var(--aqua); font-family: var(--body); font-size: .63rem; font-weight: 800; letter-spacing: 0; }
+
+    .cta { padding: 0 0 5.7rem; }
+    .cta-panel {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(2.2rem, 5.2vw, 4rem);
+      border: 1px solid rgba(219, 208, 255, .32);
+      border-radius: 29px;
+      background:
+        linear-gradient(120deg, rgba(62, 73, 175, .78), rgba(120, 67, 164, .76)),
+        url("img/background.webp") center / cover;
+      box-shadow: 0 25px 70px rgba(0,0,0,.25), inset 0 1px rgba(255,255,255,.16);
+    }
+    .cta-panel::before {
+      position: absolute;
+      width: 25rem;
+      height: 25rem;
+      top: -13rem;
+      right: -4rem;
+      content: "";
+      border: 1px solid rgba(206, 255, 255, .28);
+      border-radius: 50%;
+      box-shadow: 0 0 0 2.7rem rgba(196, 169, 255, .08), 0 0 0 5.4rem rgba(196, 169, 255, .05);
+    }
+    .cta-panel::after { position: absolute; top: 18%; right: 13%; content: "✦"; color: #c9ffff; font-size: 2.4rem; text-shadow: 0 0 23px currentColor; animation: twinkle 2s ease-in-out infinite alternate; }
+    .cta-content { position: relative; z-index: 1; max-width: 43rem; }
+    .cta h2 { margin: .45rem 0 0; font-family: var(--display); font-size: clamp(1.85rem, 4vw, 3.25rem); letter-spacing: -.07em; line-height: 1.25; }
+    .cta p { max-width: 34rem; margin: .94rem 0 0; color: #eef0ff; font-size: .93rem; line-height: 1.8; }
+    .cta .button-primary { margin-top: 1.55rem; }
+
+    .site-footer { padding: 1.8rem 0 2.35rem; border-top: 1px solid rgba(204, 207, 255, .13); }
+    .footer-inner { display: flex; justify-content: space-between; gap: 1rem 2rem; color: #9396bd; font-size: .7rem; line-height: 1.7; }
+    .footer-inner p { margin: 0; }
+    .footer-inner p:last-child { text-align: right; }
+
+    .js [data-reveal] { opacity: 0; transform: translateY(18px); transition: opacity .65s ease, transform .65s cubic-bezier(.2,.75,.25,1); }
+    .js [data-reveal].is-visible { opacity: 1; transform: translateY(0); }
+    .js [data-reveal][data-delay="1"] { transition-delay: .12s; }
+    .js [data-reveal][data-delay="2"] { transition-delay: .22s; }
+
+    @keyframes float-main { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-15px) rotate(3deg); } }
+    @keyframes float-a { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-12px) rotate(-1deg); } }
+    @keyframes float-b { 0%, 100% { transform: translateY(0) rotate(7deg); } 50% { transform: translateY(-14px) rotate(1deg); } }
+    @keyframes float-c { 0%, 100% { transform: translateY(0) rotate(5deg); } 50% { transform: translateY(-11px) rotate(10deg); } }
+    @keyframes float-d { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-9px) rotate(1deg); } }
+    @keyframes twinkle { from { opacity: .42; transform: scale(.76) rotate(0); } to { opacity: 1; transform: scale(1.15) rotate(22deg); } }
+    @keyframes slow-spin { to { transform: rotate(360deg); } }
+    @keyframes breathe { 50% { transform: scale(1.09); opacity: .72; } }
+    @keyframes sheen { 0%, 17% { transform: translateX(-55%) rotate(18deg); } 42%, 100% { transform: translateX(280%) rotate(18deg); } }
+
+    @media (max-width: 880px) {
+      .hero-grid, .journey-layout, .collection-layout { grid-template-columns: 1fr; }
+      .hero-grid { gap: 1.7rem; }
+      .hero-copy { max-width: 39rem; }
+      .treasure-stage { max-width: 570px; width: min(100%, 570px); min-height: 440px; margin: 0 auto; }
+      .journey-layout, .collection-layout { gap: 3rem; }
+      .guide-preview { max-width: 560px; width: 91%; margin: 0 auto; }
+      .collection-copy { max-width: 40rem; }
+    }
+    @media (max-width: 680px) {
+      .shell { width: min(100% - 28px, 560px); }
+      .header-inner { min-height: 64px; }
+      .nav { gap: .8rem; }
+      .nav > a:not(.nav-cta) { display: none; }
+      .nav-cta { padding: .53rem .72rem; font-size: .73rem; }
+      .hero { padding-top: 3.8rem; padding-bottom: 4.4rem; }
+      .hero h1 { max-width: 11.5ch; font-size: clamp(2.4rem, 11vw, 3.25rem); }
+      .hero-text { line-height: 1.8; }
+      .button-primary, .button-secondary { min-height: 48px; padding: .77rem .9rem; font-size: .83rem; }
+      .treasure-stage { min-height: min(113vw, 450px); }
+      .stage-window { inset: 8% 0 5% 3%; border-radius: 28px; transform: none; }
+      .treasure-main { top: 31%; left: 33%; }
+      .treasure-left { left: 2%; }
+      .treasure-right { top: 12%; right: -2%; }
+      .treasure-bottom { right: 12%; }
+      .mini-badge { top: 71%; left: 43%; padding: .5rem .58rem; font-size: .6rem; }
+      .stats { padding-bottom: 5.3rem; }
+      .stats-panel { grid-template-columns: 1fr 1fr; border-radius: 18px; }
+      .stat { min-height: 103px; padding: 1.15rem .9rem; }
+      .stat + .stat { border-left: 0; }
+      .stat:nth-child(even) { border-left: 1px solid var(--line); }
+      .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
+      .features { padding-bottom: 5.4rem; }
+      .section-head { display: block; }
+      .feature-grid { grid-template-columns: 1fr; gap: .75rem; margin-top: 2rem; }
+      .feature-card:nth-child(n) { grid-column: span 1; min-height: 205px; }
+      .feature-card:nth-child(2) .feature-icon { width: 102px; height: 102px; right: 1rem; font-size: 2.4rem; }
+      .feature-icon { width: 76px; height: 76px; right: 1rem; bottom: .9rem; font-size: 2rem; }
+      .journey { padding: 5.5rem 0; }
+      .guide-preview { width: 96%; transform: rotate(1deg); }
+      .guide-preview figcaption { right: 1rem; bottom: 1rem; font-size: .57rem; }
+      .collection { padding: 5.5rem 0; }
+      .catalogue-row { grid-template-columns: 60px 1fr; gap: .75rem; min-height: 90px; padding: .7rem; }
+      .catalogue-art { width: 60px; height: 60px; border-radius: 17px; }
+      .catalogue-count { grid-column: 2; margin-top: -.35rem; font-size: 1.1rem; }
+      .cta { padding-bottom: 4rem; }
+      .cta-panel { border-radius: 23px; }
+      .cta-panel::after { top: 12%; right: 8%; font-size: 1.8rem; }
+      .footer-inner { display: block; }
+      .footer-inner p:last-child { margin-top: .45rem; text-align: left; }
+    }
+    @media (max-width: 385px) {
+      .brand { font-size: .98rem; }
+      .hero-actions { gap: .65rem; }
+      .button-secondary { display: none; }
+      .treasure-stage { min-height: 352px; }
+      .treasure { width: 94px; }
+      .treasure-main { width: 142px; }
+      .treasure-bottom { width: 78px; }
+      .mini-badge { left: 40%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+    }
+  </style>
 </head>
 
 <body>
-<h1>リンク集</h1>
-<h2>攻略サイト</h2>
-<ul>
-    <li><a href="https://kakaocookie.cloudfree.jp/" target="_blank">カカオクッキーラン攻略データベース</a></li>
-</ul>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#top" aria-label="YuiCookie トップへ">
+        <span class="brand-mark" aria-hidden="true"><span>✦</span></span>
+        <span>YuiCookie</span>
+      </a>
+      <nav class="nav" aria-label="ページ内ナビゲーション">
+        <a href="#features">できること</a>
+        <a href="#guide">使い方</a>
+        <a class="nav-cta" href="https://yuicookie.github.io/treasure-book/">宝物図鑑を開く <span aria-hidden="true">→</span></a>
+      </nav>
+    </div>
+  </header>
 
-<h2>自作アプリ</h2>
-<ul>
-    <li><a href="https://yuicookie.github.io/xp/" target="_blank">経験値計算ツール</a></li>
-    <li><a href="https://yuicookie.github.io/score/" target="_blank">素点計算ツール</a></li>
-    <li><a href="https://yuicookie.github.io/crystal/" target="_blank">クリスタル期待値計算ツール</a></li>
-    <li><a href="https://yuicookie.github.io/cookie-animation/" target="_blank">動くメロウバニー新スキン</a></li>
-    <li><a href="https://yuicookie.github.io/line/" target="_blank">LINEクッキーラン再現</a></li>
-    <li><a href="https://yuicookie.github.io/treasure-book/" target="_blank">宝物図鑑</a></li>
-</ul>
+  <main id="top">
+    <section class="hero shell" aria-labelledby="hero-title">
+      <div class="hero-grid">
+        <div class="hero-copy" data-reveal>
+          <p class="eyebrow">JAPANESE TREASURE GUIDE</p>
+          <h1 id="hero-title">宝物選びを、<br><strong>もっと楽しく。</strong></h1>
+          <p class="hero-text">ゲーム内では韓国語・英語で表示される宝物の情報を、日本語でひと目で確認。効果も入手方法も、迷った瞬間にすぐ見つかります。</p>
+          <div class="hero-actions">
+            <a class="button-primary" href="https://yuicookie.github.io/treasure-book/">宝物図鑑をひらく <span class="button-arrow" aria-hidden="true">→</span></a>
+            <a class="button-secondary" href="#features">できることを見る <span aria-hidden="true">↓</span></a>
+          </div>
+          <p class="hero-note">無料・登録不要で、すぐに使えます。</p>
+        </div>
 
-<h2>SNS</h2>
-<ul>
-    <li><a href="https://twitter.com/Yui_CookieRun" target="_blank">Twitter</a></li>
-    <li><a href="https://www.youtube.com/channel/UCdVDS2q-LPqigAslErt-8cw" target="_blank">YouTube</a></li>
-</ul>
+        <div class="treasure-stage" aria-hidden="true" data-reveal data-delay="1">
+          <div class="stage-glow"></div>
+          <div class="stage-window"></div>
+          <div class="stage-runes"></div>
+          <div class="star star-one">✦</div>
+          <div class="star star-two">✦</div>
+          <div class="star star-three">✦</div>
+          <div class="treasure treasure-main"><img src="img/tr_epS_03.webp" alt=""></div>
+          <div class="treasure treasure-left"><img src="img/tr_event_201.webp" alt=""></div>
+          <div class="treasure treasure-right"><img src="img/tr_ga212_m.webp" alt=""></div>
+          <div class="treasure treasure-bottom"><img src="img/tr_ga211_m.webp" alt=""></div>
+          <div class="mini-badge"><b>972</b><span>件の図鑑データ</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats shell" aria-label="宝物図鑑の収録情報" data-reveal>
+      <div class="stats-panel">
+        <div class="stat"><span class="stat-value">972<em>件</em></span><span class="stat-label">収録している宝物情報</span></div>
+        <div class="stat"><span class="stat-value">454<em>件</em></span><span class="stat-label">一般宝物を掲載</span></div>
+        <div class="stat"><span class="stat-value">259<em>件</em></span><span class="stat-label">進化宝物を掲載</span></div>
+        <div class="stat"><span class="stat-value">Ver.26.7</span><span class="stat-label">現在の対応バージョン</span></div>
+      </div>
+    </section>
+
+    <section class="features shell" id="features" aria-labelledby="feature-title">
+      <div class="section-head" data-reveal>
+        <div>
+          <p class="eyebrow">WHY TREASURE BOOK?</p>
+          <h2 class="section-title" id="feature-title">「これ、何に効く？」を<br>すぐに解決。</h2>
+        </div>
+        <p class="section-lead">眺めるだけでも楽しい図鑑を、実際のプレイで役立つ調べものツールとして仕上げました。</p>
+      </div>
+
+      <div class="feature-grid">
+        <article class="feature-card" data-reveal>
+          <span class="feature-number">01 / JAPANESE</span>
+          <h3>効果も入手方法も<br>日本語でわかる</h3>
+          <p>宝物の名称だけでなく、装着効果や獲得ルートまで読みやすくまとめています。</p>
+          <span class="feature-orb" aria-hidden="true"></span>
+          <span class="feature-icon" aria-hidden="true">あ</span>
+        </article>
+        <article class="feature-card" data-reveal data-delay="1">
+          <span class="feature-number">02 / SEARCH</span>
+          <h3>思いついた言葉から<br>横断検索</h3>
+          <p>宝物名・装着効果・入手方法・説明を対象に検索。知りたい言葉を入れるだけで、欲しい情報へ近づけます。</p>
+          <span class="feature-orb" aria-hidden="true"></span>
+          <span class="feature-icon search" aria-hidden="true">⌕</span>
+        </article>
+        <article class="feature-card" data-reveal>
+          <span class="feature-number">03 / VERSION</span>
+          <h3>今のバージョンに<br>絞って確認</h3>
+          <p>追加された宝物だけを見たいときも、バージョン選択で一覧をすっきり絞り込めます。</p>
+          <span class="feature-icon filter" aria-hidden="true">⌄</span>
+        </article>
+        <article class="feature-card" data-reveal data-delay="1">
+          <span class="feature-number">04 / EVOLVE</span>
+          <h3>韓国語名をコピーして<br>ゲーム内検索にも</h3>
+          <p>宝物の韓国語名をコピーできるので、ゲーム内や韓国語の攻略情報を調べるときにも役立ちます。</p>
+          <span class="feature-icon copy" aria-hidden="true">✦</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="journey" id="guide" aria-labelledby="guide-title">
+      <div class="shell journey-layout">
+        <div class="journey-copy" data-reveal>
+          <p class="eyebrow">EASY TO USE</p>
+          <h2 class="section-title" id="guide-title">知りたい情報に、<br>3ステップ。</h2>
+          <p class="section-lead">攻略中でも、ガチャ後でも。気になった宝物を開いて、その場で確認できます。</p>
+          <div class="journey-steps">
+            <div class="journey-step">
+              <span class="step-dot">1</span>
+              <div><h3>名前や効果の一部を入れる</h3><p>うろ覚えでも、気になるキーワードから探せます。</p></div>
+            </div>
+            <div class="journey-step">
+              <span class="step-dot">2</span>
+              <div><h3>宝物をタップして詳細を見る</h3><p>装着効果と入手方法を、日本語でまとめて確認。</p></div>
+            </div>
+            <div class="journey-step">
+              <span class="step-dot">3</span>
+              <div><h3>進化・祝福との違いも比べる</h3><p>次に育てたい宝物を、迷わず決められます。</p></div>
+            </div>
+          </div>
+        </div>
+
+        <figure class="guide-preview" data-reveal data-delay="1">
+          <img class="guide-screen" src="img/treasure-book-ui.webp" width="1280" height="720" alt="公開中の宝物図鑑。タイトル、検索欄、一般宝物・進化宝物・祝福宝物のタブ、宝物一覧が表示されている画面。">
+          <figcaption>公開中の画面</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="collection shell" aria-labelledby="collection-title">
+      <div class="collection-layout">
+        <div class="collection-copy" data-reveal>
+          <p class="eyebrow">A COLLECTION TO EXPLORE</p>
+          <h2 class="section-title" id="collection-title">宝物を、<br>もっと深く楽しもう。</h2>
+          <p class="section-lead">一覧から気になるアイコンを眺めるのも、効果から最適な一本を探すのも。図鑑なら、遊び方が少し広がります。</p>
+        </div>
+        <div class="catalogue" data-reveal data-delay="1">
+          <article class="catalogue-row">
+            <div class="catalogue-art"><img src="img/tr_event_201.webp" alt=""></div>
+            <div><h3>一般宝物</h3><p>定番からイベント報酬まで、幅広く収録。</p></div>
+            <div class="catalogue-count">454 <small>件</small></div>
+          </article>
+          <article class="catalogue-row">
+            <div class="catalogue-art"><img src="img/tr_ga212_m.webp" alt=""></div>
+            <div><h3>進化宝物</h3><p>進化前後のつながりと強化効果をチェック。</p></div>
+            <div class="catalogue-count">259 <small>件</small></div>
+          </article>
+          <article class="catalogue-row">
+            <div class="catalogue-art"><img src="img/tr_ga211_m.webp" alt=""></div>
+            <div><h3>祝福宝物</h3><p>見た目も効果も特別な宝物を比較。</p></div>
+            <div class="catalogue-count">259 <small>件</small></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta shell" aria-labelledby="cta-title" data-reveal>
+      <div class="cta-panel">
+        <div class="cta-content">
+          <p class="eyebrow">READY WHEN YOU ARE</p>
+          <h2 id="cta-title">次の宝物を見つけにいこう。</h2>
+          <p>宝物の名前がわからなくても大丈夫。気になった効果や、<br>今のバージョンから探してみましょう。</p>
+          <a class="button-primary" href="https://yuicookie.github.io/treasure-book/">宝物図鑑をひらく <span class="button-arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <p>© YuiCookie. Unofficial fan-made reference site.</p>
+      <p><a href="privacy.html">プライバシーポリシー</a>　<a href="contact.html">お問い合わせ</a>　/　CookieRun および関連する名称・素材の権利は、それぞれの権利者に帰属します。</p>
+    </div>
+  </footer>
+
+  <script>
+    document.documentElement.classList.add('js');
+    const revealItems = document.querySelectorAll('[data-reveal]');
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    revealItems.forEach((item) => revealObserver.observe(item));
+  </script>
 </body>
+
 </html>
