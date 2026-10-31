@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ページが移転しました | YuiCookie</title>
+<script>
+  // 旧URL（yuicookie.github.io/<ツール>/...）を、移転先（yuicookie.pages.dev）の同じ場所へ転送する。
+  // 各ツールのリポジトリを非公開にして GitHub Pages が止まると、旧URLへのアクセスはこのページに来る。
+  // パス以降（?〜 や #〜）もそのまま引き継ぐ（宝物図鑑の共有リンク等のため）。
+  (function () {
+    var NEW_ORIGIN = "https://yuicookie.pages.dev";
+    // 旧URLの先頭フォルダ → 移転先のパス。cookierun-guide はサイトのトップに移った
+    var MOVED = {
+      "cookierun-guide": "",
+      "score": "/score",
+      "xp": "/xp",
+      "treasure-book": "/treasure-book",
+      "cookie-lottery": "/cookie-lottery",
+      "daily-pet-calendar": "/daily-pet-calendar"
+    };
+    var m = location.pathname.match(/^\/([^\/]+)(\/.*)?$/);
+    if (!m || !Object.prototype.hasOwnProperty.call(MOVED, m[1])) return;
+    var rest = m[2] || "/";
+    location.replace(NEW_ORIGIN + MOVED[m[1]] + rest + location.search + location.hash);
+  })();
+</script>
+<style>
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    box-sizing: border-box;
+    background: #060717;
+    color: #f9f9ff;
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+    text-align: center;
+    line-height: 1.8;
+  }
+  h1 { font-size: 1.25rem; margin: 0 0 8px; }
+  p { margin: 0 0 6px; color: #c6c8ea; }
+  a { color: #55e5ec; }
+</style>
+</head>
+<body>
+  <main>
+    <h1>ページが見つかりません</h1>
+    <p>クッキーラン情報サイトと各ツールは <a href="https://yuicookie.pages.dev/">yuicookie.pages.dev</a> に移転しました。</p>
+    <p><a href="/">YuiCookie トップへ戻る</a></p>
+  </main>
+</body>
+</html>
